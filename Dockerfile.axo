@@ -1,0 +1,11 @@
+# Build of the axomic drain-aware bazel-remote fork.
+# bazel-remote depends on cgo (valyala/gozstd), so CGO must be enabled and the
+# runtime image needs glibc + CA certificates (for S3 TLS).
+FROM golang:1.24-bookworm AS build
+WORKDIR /src
+COPY . .
+RUN CGO_ENABLED=1 go build -mod=mod -o /bazel-remote .
+
+FROM gcr.io/distroless/base-debian12
+COPY --from=build /bazel-remote /bazel-remote
+ENTRYPOINT ["/bazel-remote"]
