@@ -16,6 +16,7 @@ import (
 
 	"github.com/buchgr/bazel-remote/v2/cache"
 	"github.com/buchgr/bazel-remote/v2/cache/disk"
+	"github.com/buchgr/bazel-remote/v2/utils/backendproxy"
 	"github.com/buchgr/bazel-remote/v2/utils/validate"
 
 	pb "github.com/buchgr/bazel-remote/v2/genproto/build/bazel/remote/execution/v2"
@@ -60,6 +61,7 @@ type statusPageData struct {
 	GitCommit        string
 	GitTags          string
 	NumGoroutines    int
+	NumQueuedUploads int64
 }
 
 // NewHTTPCache returns a new instance of the cache.
@@ -525,6 +527,7 @@ func (h *httpCache) StatusPageHandler(w http.ResponseWriter, r *http.Request) {
 		GitCommit:        h.gitCommit,
 		GitTags:          h.gitTags,
 		NumGoroutines:    goroutines,
+		NumQueuedUploads: backendproxy.PendingUploads(),
 	})
 	if err != nil {
 		h.errorLogger.Printf("Failed to encode status json: %s", err.Error())

@@ -191,6 +191,7 @@ func (c *s3Cache) Put(ctx context.Context, kind cache.EntryKind, hash string, lo
 		Kind:        kind,
 		Rc:          rc,
 	}:
+		backendproxy.UploadQueued()
 	default:
 		c.errorLogger.Printf("too many uploads queued\n")
 		_ = rc.Close()
